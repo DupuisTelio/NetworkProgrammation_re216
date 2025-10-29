@@ -1,0 +1,65 @@
+﻿Rapport RE 216
+DUPUIS Télio
+
+
+
+
+I) Retards et problèmes généraux 
+
+
+Ayant contracté le COVID lors de la première semaine de lancement du projet (séances d'explication en travaux pratiques) j'ai eu beaucoup de mal à comprendre le fonctionnement des fonctions utilisées en programmation réseau (accept, bind, listen, connect… ). Ces difficultés ont induit un retard que j'ai rattrapé au fur et à mesure des semaines. En effet je n'avais qu'un jalon 1 complet à la date de rendu du jalon 2 puis un jalon 2 et un début de jalon 3 (non pushé car incomplet) au moment du jalon 3, enfin j'ai rendu le jalon 3 complet avec quatres jours de retard. Aussi il y a beaucoup de bugs présents dans les premiers jalons qui sont fixés lors de ma dernière release (ou dans le jalon 4).
+
+
+II) Jalon 1 
+
+
+Ici rien de particulier, des difficultés pour établir le multiclient côté serveur. Seulement la liste chaînée de client implémentée ici (et pour le jalon 2 ) a été remplacée pour la jalon 3 et 4 pour pouvoir gérer à la fois la chaîne de client et celle des salons.
+
+
+III) Jalon 2
+
+
+Lors du jalon 2 j'ai rencontré quelques  légères difficultés pour établir le multiclient côté client mais bien moindre qu'auparavant car je me suis inspiré de ce que j'avais déjà fait. Ce fut le jalon sur lequel j'ai passé le plus de temps du fait du nombre de requêtes et de tests à réaliser pour voir si tout fonctionnait.
+À noter que comme dans le jalon 1, le format de liste chaînée utilisée ici n'est plus utilisé dans la suite. De plus, il est fortement probable que des bugs du jalon 2 ont été corrigés lors du jalon 3 et 4. Il est donc plus judicieux de tester le jalon avec la dernière release présente dans le jalon 4.
+
+
+Spécificités : 
+* Aucune commande hormis /nick, /quit et /who ne sont réalisables avant avant d'être enregistré (choisi un pseudo )
+* Après chaque commande comportant un argument il faut laisser un espace (l'argument lu commencera au premier caractère n'étant pas un espace )
+
+
+IV) Jalon 3
+
+
+Pour pouvoir manipuler ma liste de salon en parallèle de ma liste de clients j'ai dû changer complètement l'architecture de mon code ici: retours de fonction, paramètres de fonctions et la structuration de la liste chaînée. Cela ne m'a pas pris tant de temps car c'est quelque chose avec lequel je suis plutôt à l'aise au contraire de connexions sur des sockets réseaux.  Aussi lors de ces changements des bugs ont été corrigés et des améliorations (création de sous fonction ) ont été faites pour "remettre à niveau" le code Enfin une fois tout ce pré-travail effectué, le reste a été plutôt rapide et sans difficultés particulières.
+Ici aussi, des bugs de ce jalon ont été corrigés et des améliorations de ce jalon ont été faites lors du jalon 4, même si ces modifications sont bien moins que dans les deux jalons précédents. Dès lors, il vaut mieux tester les fonctions du jalon 3 dans le jalon 4.
+
+
+Spécificités :
+* Les spécifiés du jalon 2 ont été prolongées aux fonctions du jalon 3 (nécessité d'être connecté et espaces )
+* On peut voir le salon d'un utilisateur avec /whois (cela a été implémenté seulement dans le jalon 4 mais concerne plus le jalon 3)
+* De plus /who ne présente que les utilisateurs d’un salon si le client est dans un salon (idem implémenté dans le jalon 4)
+* /quit a été remplacé par /leave pour éviter des percussions avec /quit salon. On aurait pu assez simplement garder /quit et le différencier de /quit salon en testant si la suite du buffer suivant /quit est non vide ou non. Cependant cela n'avait pas de réel apport et rallonger le code de quelques lignes (pour les tests sur le reste du buffer ) à la différence de /leave
+* Aussi /quit salon nécessite l'usage exact du bon nom de salon comme argument comme indiqué dans le sujet. Cependant on aurait pu réaliser un simple /quit sans l'argument du nom de salon du fait de l'unicité du nom du salon pour un utilisateur (un utilisateur donné ne peut être que dans un et un seul salon à la fois).
+* Ajout de 2 fonctions dans server.c permettant d’afficher l'entièreté des listes chaînées salon et client pour pouvoir débugger et vérifier la bonne exécution du programme.
+
+
+V) Jalon 4
+
+
+Le jalon 4 fut l'endroit où j'ai rencontré le plus de difficultés, principalement  pour établir la connexion peer to peer. Tout d'abord, j'ai cherché à réutiliser les fonctions handle_bind et handle_connect déjà implémentées en bindant sur un port libre attribué au moment où le client se connecte sur le serveur (une fonction a été créée dans server.c pour déterminer le plus petit entier supérieur au numéro de port utilisé par le serveur pas encore attribué à un client connecté, cependant cela ne prévient pas que ce port soit utilisé en dehors de notre serveur et de nos clients). Seulement je rencontrais des problèmes au moment du handle_connect (avec comme argument le port bindé et l’adresse ip du client cible) que je n’ai pas réussi à comprendre.
+Ensuite, j’ai essayé de reprendre un tp vu en cours pour les partis recv et send (correspondant à mes fonctions binding_to_a_client et connecting_to_a_client), pour créer cette connection, et cela fonctionnait, cependant je n'utilise ni le port, ni l’adresse ip de la cible ce qui n’était pas en accord avec la demande du sujet.
+Enfin j’ai appris que pour être sûr d’attribuer un port libre, on pouvait attribuer un port nul (pour être sûr d’attribuer un port libre, ainsi que le faire de façon dynamique), et déterminer le numéro de port avec la fonction getsockname, c’est une méthode sur laquelle je serais parti si je ne l’avais pas découverte trop tard.
+Une fois la connexion établie je comptais faire le transfert de fichier par des méthodes déjà vues, seulement je m’y suis pris trop tard après avoir passé trop de temps sur les binding et connecting et j’ai rencontré une erreur de segmentation au niveau du fopen de la fonction connecting_to_a_client, que je pense pouvoir corriger avec un peu plus de temps.
+Sinon j’ai implémenté les messages de request, accept,reject et j’avais prévu de faire ceux d’acquittement après réussite de l’envoi de fichier.
+Spécificités:
+- Un client ne peut pas refaire de /send avant d’avoir reçu un FILE_ACCEPT OU FILE_REJECT, cependant cela crée un problème si le client fait un /send à un client inexistant (il ne pourra plus faire de /send) mais c’est quelque chose que je pense pouvoir corriger rapidement avec une réponse du serveur, seulement j’ai pensé à la faille assez tardivement
+- A la réception d’un FILE_REQUEST, le client ne peut répondre que par Y ou N
+
+
+VI) Conclusion
+
+
+
+
+        Le projet fut enrichissant, j’ai rencontré beaucoup de difficultés au début et à la fin, principalement pour comprendre le fonctionnement et l’usage des sockets. Mais ce fut au final assez intéressant. Je regrette juste de ne pas avoir pu commencer le projet dans de meilleures conditions et d’avoir pas réussi à finir le projet dans les temps.
